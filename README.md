@@ -3,7 +3,7 @@
 **Student**: Trần Xuân Sơn  
 **Student ID**: 19127321  
 **Course**: CSC14120 – Parallel Programming (VNUHCM – University of Science)  
-**Presentation Video (YouTube Unlisted)**: *[Insert Unlisted YouTube Link Here Before Submission]*
+**Presentation Video (YouTube Unlisted)**: [https://www.youtube.com/watch?v=zAayYdoEYOk](https://www.youtube.com/watch?v=zAayYdoEYOk)
 
 An end-to-end 6-stage Panorama Image Stitching system implemented from scratch in C/C++ and CUDA (`V0` through `V3`) with zero computer-vision library dependencies (only single-header `stb_image.h` / `stb_image_write.h` for disk I/O).
 
@@ -54,10 +54,6 @@ ltss/
 │       └── stb_image_write.h
 ├── scripts/
 │   └── prepare_dataset.py               # 16:9 center-crop & Small/Medium/Large batch dataset builder
-├── slides/
-│   ├── presentation_slides.md           # Slide deck in Markdown/Marp format
-│   ├── generate_slides.py               # Automated PowerPoint (.pptx) generator
-│   └── video_script_20_30_min.md        # Structured 20-30 minute presentation script
 ├── data/
 │   ├── input/                           # Raw pairs (provided, site1_outdoor, site2_indoor, site3_choice, challenging)
 │   ├── input_resized/                   # 16:9 benchmark sets (1280x720, 1920x1080, 3840x2160)
