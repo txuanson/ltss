@@ -170,8 +170,16 @@ def bootstrap_structured_folders(input_root: Path) -> List[Dict[str, str]]:
                 encoding="utf-8",
             )
 
-    # Create clearly marked placeholder challenging pair ONLY if user has not dropped one in yet
+    # Support user folder named either 'challenging/' or 'challenge/'
     chal_dir = input_root / "challenging"
+    if find_pair_files(chal_dir) is None and find_pair_files(input_root / "challenge") is not None:
+        chal_dir = input_root / "challenge"
+        for slot in active_slots:
+            if slot["id"] == "challenging":
+                slot["source_folder"] = "challenge"
+                break
+
+    # Create clearly marked placeholder challenging pair ONLY if user has not dropped one in yet
     marker_path = chal_dir / "placeholder_marker.json"
     existing_chal = find_pair_files(chal_dir)
 
@@ -231,7 +239,7 @@ def prepare_all_datasets(input_root: Path, out_root: Path) -> None:
     manifest_pairs = []
     for slot in active_slots:
         pid = slot["id"]
-        slot_dir = input_root / pid
+        slot_dir = input_root / slot.get("source_folder", pid)
         pair_files = find_pair_files(slot_dir)
         is_placeholder = (slot_dir / "placeholder_marker.json").exists()
 
