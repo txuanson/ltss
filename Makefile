@@ -14,6 +14,8 @@ SRC_C = src/common.c \
         src/stages/s5_homography.c \
         src/stages/s6_warp_blend.c
 
+OBJ_C = $(SRC_C:.c=.o)
+
 SRC_CPP = src/main.cpp
 
 SRC_CU = src/cuda/v1_basic.cu \
@@ -52,11 +54,14 @@ else
 all: cpu
 endif
 
-cuda: $(SRC_C) $(SRC_CPP) $(SRC_CU)
-	$(NVCC) $(NVCCFLAGS) $(CUDA_ARCH) $(SRC_C) $(SRC_CPP) $(SRC_CU) -o $(TARGET) $(LDFLAGS)
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+cuda: $(OBJ_C) $(SRC_CPP) $(SRC_CU)
+	$(NVCC) $(NVCCFLAGS) $(CUDA_ARCH) $(OBJ_C) $(SRC_CPP) $(SRC_CU) -o $(TARGET) $(LDFLAGS)
 
 cpu: $(SRC_C) $(SRC_CPP)
 	$(CXX) $(CXXFLAGS) $(CPU_EXTRA) -DCPU_ONLY $(SRC_C) $(SRC_CPP) -o $(TARGET) $(LDFLAGS)
 
 clean:
-	-$(RM) $(TARGET)
+	-$(RM) $(TARGET) $(OBJ_C)

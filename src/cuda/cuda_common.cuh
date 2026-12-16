@@ -4,6 +4,8 @@
 #include <cuda_runtime.h>
 #include <device_launch_parameters.h>
 
+#include "cuda_pipeline.h"
+
 extern "C" {
 #include "../common.h"
 #include "../stages/s1_preprocess.h"
@@ -291,7 +293,7 @@ bool run_v3_dual_stream_benchmark(
     int runs,
     bool extract_debug_artifacts,
     std::vector<PipelineTiming>& out_timings,
-    struct PipelineArtifacts& out_artifacts
+    PipelineArtifacts& out_artifacts
 );
 
 #endif // CUDA_COMMON_CUH
