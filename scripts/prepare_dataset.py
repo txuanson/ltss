@@ -22,7 +22,7 @@ import shutil
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 RESOLUTIONS: Dict[str, Tuple[int, int]] = {
@@ -67,8 +67,12 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def center_crop_16_9(img: Image.Image) -> Image.Image:
-    """Center-crop a PIL image to a 16:9 aspect ratio."""
+def fit_16_9_preserve_width(img: Image.Image) -> Image.Image:
+    """Ensure 16:9 aspect ratio while ALWAYS preserving 100% of the horizontal width.
+
+    - Taller than 16:9 (e.g., 3:4, 4:3): center-crop top/bottom, keeping full width.
+    - Wider than 16:9: pad top/bottom equally instead of cropping left/right overlap.
+    """
     w, h = img.size
     target_ratio = 16.0 / 9.0
     current_ratio = w / float(h)
@@ -76,14 +80,15 @@ def center_crop_16_9(img: Image.Image) -> Image.Image:
     if abs(current_ratio - target_ratio) < 1e-3:
         return img
 
-    if current_ratio > target_ratio:
-        new_w = int(round(h * target_ratio))
-        left = (w - new_w) // 2
-        return img.crop((left, 0, left + new_w, h))
-    else:
-        new_h = int(round(w / target_ratio))
-        top = (h - new_h) // 2
+    new_h = int(round(w / target_ratio))
+    if current_ratio < target_ratio:
+        top = max(0, (h - new_h) // 2)
         return img.crop((0, top, w, top + new_h))
+    else:
+        canvas = Image.new("RGB", (w, new_h), (0, 0, 0))
+        top = max(0, (new_h - h) // 2)
+        canvas.paste(img, (0, top))
+        return canvas
 
 
 def find_pair_files(folder: Path) -> Optional[Tuple[Path, Path]]:
@@ -108,9 +113,9 @@ def prepare_pair(
     out_base_dir: Path,
     standardize_names: bool = False,
 ) -> Dict[str, Dict[str, object]]:
-    """Generate Small, Medium, and Large 16:9 image pairs."""
-    img_a = center_crop_16_9(Image.open(left_path).convert("RGB"))
-    img_b = center_crop_16_9(Image.open(right_path).convert("RGB"))
+    """Generate Small, Medium, and Large 16:9 image pairs preserving full horizontal width."""
+    img_a = fit_16_9_preserve_width(ImageOps.exif_transpose(Image.open(left_path)).convert("RGB"))
+    img_b = fit_16_9_preserve_width(ImageOps.exif_transpose(Image.open(right_path)).convert("RGB"))
 
     out_info: Dict[str, Dict[str, object]] = {}
     name_a = "left.jpg" if standardize_names else left_path.name
