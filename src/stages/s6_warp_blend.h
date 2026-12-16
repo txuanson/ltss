@@ -12,10 +12,14 @@ typedef struct {
     int x_min, y_min;
     int x_max, y_max;
     int width, height;
+    bool valid;
 } CanvasBounds;
 
 // Compute canvas bounds by projecting corners of image B via H
 CanvasBounds compute_canvas_bounds(const ImageRGB* img_a, const ImageRGB* img_b, const Homography* H);
+
+// Create a side-by-side fallback image when homography/canvas is degenerate
+ImageRGB create_side_by_side_fallback(const ImageRGB* img_a, const ImageRGB* img_b);
 
 // Inverse warping and blending
 ImageRGB run_stage6_warp_blend(const ImageRGB* img_a, const ImageRGB* img_b,

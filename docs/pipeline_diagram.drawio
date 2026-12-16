@@ -1,0 +1,47 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17">
+  <diagram id="panorama-pipeline" name="6-Stage Pipeline">
+    <mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="440" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="grp_par" value="NHÁNH ĐỘC LẬP (2 CUDA Streams song song ở V3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#93C5FD;dashed=1;verticalAlign=top;fontStyle=1;fontColor=#1D4ED8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="215" y="40" width="380" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp_join" value="NHÁNH KẾT HỢP HAI ẢNH (Hợp lưu sau Stage 3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#5EEAD4;dashed=1;verticalAlign=top;fontStyle=1;fontColor=#0F766E;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="625" y="40" width="445" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="img_a" value="&lt;b&gt;Ảnh Trái (A)&lt;/b&gt;&lt;br&gt;RGB (720p / 1080p / 4K)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="95" width="145" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="img_b" value="&lt;b&gt;Ảnh Phải (B)&lt;/b&gt;&lt;br&gt;RGB (Overlap 30–50%)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="230" width="145" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="s13_a" value="&lt;b&gt;Stages 1–3 (Ảnh A · Stream A)&lt;/b&gt;&lt;br&gt;1. Grayscale + Gaussian (k=5) · 2. Harris + NMS + Top-1500&lt;br&gt;3. ORB (Intensity Centroid + 256-bit Steered BRIEF)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="235" y="85" width="340" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="s13_b" value="&lt;b&gt;Stages 1–3 (Ảnh B · Stream B)&lt;/b&gt;&lt;br&gt;1. Grayscale + Gaussian (k=5) · 2. Harris + NMS + Top-1500&lt;br&gt;3. ORB (Intensity Centroid + 256-bit Steered BRIEF)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="235" y="220" width="340" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="&lt;b&gt;Stage 4: So Khớp Đặc Trưng (Matching)&lt;/b&gt;&lt;br&gt;Hamming 256-bit (__popcll) · Lowe Ratio (&lt; 0.75) · Cross-Check" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0D9488;strokeWidth=2;fontColor=#115E59;" vertex="1" parent="1">
+          <mxGeometry x="650" y="85" width="395" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5" value="&lt;b&gt;Stage 5: Ước Lượng Homography (RANSAC)&lt;/b&gt;&lt;br&gt;2000 giả thuyết · Chuẩn hóa Hartley · 4-pt DLT (3.5 px)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0D9488;strokeWidth=2;fontColor=#115E59;" vertex="1" parent="1">
+          <mxGeometry x="650" y="165" width="395" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="s6" value="&lt;b&gt;Stage 6: Uốn Ảnh &amp;amp; Hòa Trộn (Warp &amp;amp; Blend)&lt;/b&gt;&lt;br&gt;Chiếu ngược H⁻¹ · Nội suy Bilinear · Distance Feathering" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0D9488;strokeWidth=2;fontColor=#115E59;" vertex="1" parent="1">
+          <mxGeometry x="650" y="245" width="395" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="out" value="&lt;b&gt;Đầu Ra: 1 Bức Ảnh Panorama Liền Mạch (RGB PNG)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0284C7;strokeWidth=2;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="330" y="360" width="440" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" edge="1" source="img_a" target="s13_a" parent="1" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#475569;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" edge="1" source="img_b" target="s13_b" parent="1" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#475569;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" edge="1" source="s13_a" target="s4" parent="1" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#0284C7;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" edge="1" source="s13_b" target="s4" parent="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeWidth=2;strokeColor=#0284C7;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" edge="1" source="s4" target="s5" parent="1" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#475569;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" edge="1" source="s5" target="s6" parent="1" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#475569;"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" edge="1" source="s6" target="out" parent="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeWidth=2;strokeColor=#0284C7;"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

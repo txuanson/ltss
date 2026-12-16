@@ -24,6 +24,10 @@ static void invert_homography(const Homography* H, double H_inv[3][3]) {
 }
 
 CanvasBounds compute_canvas_bounds(const ImageRGB* img_a, const ImageRGB* img_b, const Homography* H) {
+    CanvasBounds cb;
+    memset(&cb, 0, sizeof(CanvasBounds));
+    cb.valid = true;
+
     int wa = img_a->width, ha = img_a->height;
     int wb = img_b->width, hb = img_b->height;
 
@@ -38,8 +42,16 @@ CanvasBounds compute_canvas_bounds(const ImageRGB* img_a, const ImageRGB* img_b,
         double bx = corners_b[i][0];
         double by = corners_b[i][1];
         double denom = H->m[2][0] * bx + H->m[2][1] * by + H->m[2][2];
+        if (denom <= 1e-4 || !isfinite(denom)) {
+            cb.valid = false;
+            return cb;
+        }
         double px = (H->m[0][0] * bx + H->m[0][1] * by + H->m[0][2]) / denom;
         double py = (H->m[1][0] * bx + H->m[1][1] * by + H->m[1][2]) / denom;
+        if (!isfinite(px) || !isfinite(py) || fabs(px) > 32768.0 || fabs(py) > 32768.0) {
+            cb.valid = false;
+            return cb;
+        }
 
         if (px < min_x) min_x = px;
         if (px > max_x) max_x = px;
@@ -47,14 +59,33 @@ CanvasBounds compute_canvas_bounds(const ImageRGB* img_a, const ImageRGB* img_b,
         if (py > max_y) max_y = py;
     }
 
-    CanvasBounds cb;
     cb.x_min = (int)floor(min_x);
     cb.y_min = (int)floor(min_y);
     cb.x_max = (int)ceil(max_x);
     cb.y_max = (int)ceil(max_y);
     cb.width = cb.x_max - cb.x_min + 1;
     cb.height = cb.y_max - cb.y_min + 1;
+
+    long long total_px = (long long)cb.width * (long long)cb.height;
+    if (cb.width <= 0 || cb.height <= 0 || cb.width > 16384 || cb.height > 16384 || total_px > 80000000LL) {
+        cb.valid = false;
+    }
     return cb;
+}
+
+ImageRGB create_side_by_side_fallback(const ImageRGB* img_a, const ImageRGB* img_b) {
+    int wa = img_a->width, ha = img_a->height;
+    int wb = img_b->width, hb = img_b->height;
+    int out_w = wa + wb;
+    int out_h = ha > hb ? ha : hb;
+    ImageRGB out = create_image_rgb(out_w, out_h, 3);
+    for (int y = 0; y < ha; ++y) {
+        memcpy(out.data + (size_t)y * out_w * 3, img_a->data + (size_t)y * wa * 3, (size_t)wa * 3);
+    }
+    for (int y = 0; y < hb; ++y) {
+        memcpy(out.data + (size_t)y * out_w * 3 + (size_t)wa * 3, img_b->data + (size_t)y * wb * 3, (size_t)wb * 3);
+    }
+    return out;
 }
 
 static inline float sample_feather_weight(int x, int y, int w, int h) {
@@ -66,6 +97,10 @@ static inline float sample_feather_weight(int x, int y, int w, int h) {
 ImageRGB run_stage6_warp_blend(const ImageRGB* img_a, const ImageRGB* img_b,
                                const Homography* H, const char* interp, const char* blend) {
     CanvasBounds cb = compute_canvas_bounds(img_a, img_b, H);
+    if (!cb.valid) {
+        fprintf(stderr, "Warning: Degenerate homography produced invalid/extreme canvas bounds; using side-by-side fallback.\n");
+        return create_side_by_side_fallback(img_a, img_b);
+    }
     int out_w = cb.width;
     int out_h = cb.height;
     int off_x = -cb.x_min;

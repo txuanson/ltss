@@ -1,4 +1,14 @@
 #include "s4_matching.h"
+#if defined(_MSC_VER)
+#include <intrin.h>
+static inline int popcount64_portable(uint64_t x) {
+    return (int)__popcnt64(x);
+}
+#else
+static inline int popcount64_portable(uint64_t x) {
+    return __builtin_popcountll(x);
+}
+#endif
 
 // Fast popcount using built-in or 64-bit uint64 chunks
 static inline int hamming_distance_256(const Descriptor256* a, const Descriptor256* b) {
@@ -6,7 +16,7 @@ static inline int hamming_distance_256(const Descriptor256* a, const Descriptor2
     const uint64_t* u64_b = (const uint64_t*)b->bytes;
     int dist = 0;
     for (int i = 0; i < 4; ++i) {
-        dist += __builtin_popcountll(u64_a[i] ^ u64_b[i]);
+        dist += popcount64_portable(u64_a[i] ^ u64_b[i]);
     }
     return dist;
 }

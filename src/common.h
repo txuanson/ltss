@@ -70,6 +70,34 @@ typedef struct {
     double m[3][3];
 } Homography;
 
+// Unified per-run / aggregated timing structure (Section 4.2)
+typedef struct {
+    double t_h2d_ms;
+    double t_stage1_ms;
+    double t_stage2_ms;
+    double t_stage3_ms;
+    double t_stage4_ms;
+    double t_stage5_ms;
+    double t_stage6_ms;
+    double t_d2h_ms;
+    double t_transfer_ms;     // t_h2d_ms + t_d2h_ms
+    double t_kernel_total_ms; // stages 1..6 compute span
+    double t_e2e_ms;          // total pipeline excluding disk I/O
+} PipelineTiming;
+
+// Quantitative consistency metrics against V0 Sequential reference
+typedef struct {
+    bool   verified;
+    int    ref_kps_a;
+    int    ref_kps_b;
+    int    ref_matches;
+    int    ref_inliers;
+    double kp_overlap_pct;
+    double corner_reproj_err_px;
+    double pano_mae;
+    double pano_psnr_db;
+} VerificationMetrics;
+
 // Memory helpers
 ImageRGB create_image_rgb(int width, int height, int channels);
 void free_image_rgb(ImageRGB* img);
